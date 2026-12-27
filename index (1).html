@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quietly</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjMDAwIi8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEuNSAtMSkiPgogIDxwYXRoIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTMxIDlDNDQgOSA1MiAxOCA1MiAzMFM0NCA1MSAzMSA1MSAxMCA0MiAxMCAzMCAxOCA5IDMxIDlaTTMxIDEzQzIzIDEzIDE5IDIwIDE5IDMwUzIzIDQ3IDMxIDQ3IDQzIDQwIDQzIDMwIDM5IDEzIDMxIDEzWiIvPgogIDxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0yNyA0MmM4LTMgMTMgMSAxNyA2IDQgNSA4IDcgMTMgNC0zIDctMTEgOC0xNyAzLTUtNC03LTktMTMtMTB6Ii8+CiAgPC9nPgo8L3N2Zz4K">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f3;--card:#fbfdfd;--ink:#1d2d35;--soft:#5d717a;--line:#cfdade;--tide:#2f6673;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111c22;--card:#17252c;--ink:#dce7ea;--soft:#93a8b0;--line:#2b3d45;--tide:#86bdc7;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main,header{max-width:38rem;margin:auto;padding:1rem}
+header,.row{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
+h1{font:500 1.6rem Newsreader,Georgia,serif;margin:0}
+button,input{font:inherit;border-radius:8px;padding:.6rem 1rem;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{cursor:pointer}.primary{background:var(--tide);border-color:var(--tide);color:var(--bg);font-weight:600}
+.link{border:0;background:none;color:var(--soft);padding:.25rem}
+:focus-visible{outline:2px solid var(--tide);outline-offset:2px}
+.stack{display:grid;gap:.75rem;max-width:22rem;margin:3rem auto}
+textarea{width:100%;min-height:9rem;resize:vertical;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:1.35rem/1.6 Newsreader,Georgia,serif;padding:1rem 0;margin-bottom:.75rem}
+article{padding:1.5rem 0;border-bottom:1px solid var(--line)}
+article p{font:1.2rem/1.65 Newsreader,Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 .75rem}
+small{color:var(--soft)}#msg{color:var(--tide);min-height:1.5em}
+:root[data-theme=dark]{--bg:#0b1114;--card:#152127;--ink:#dce7ea;--soft:#93a8b0;--line:#2b3d45;--tide:#86bdc7;color-scheme:dark}
+:root[data-theme=light]{--bg:#fff;--card:#f7f9fa;color-scheme:light}
+body{transition:background .2s,color .2s}.field{display:block;width:100%;margin:.5rem 0}.comments{padding-left:1rem;border-left:2px solid var(--line)}
+</style>
+<script>try{const t=localStorage.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header>
+  <h1 style="display:flex;align-items:center;gap:.5rem"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjMDAwIi8+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEuNSAtMSkiPgogIDxwYXRoIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTMxIDlDNDQgOSA1MiAxOCA1MiAzMFM0NCA1MSAzMSA1MSAxMCA0MiAxMCAzMCAxOCA5IDMxIDlaTTMxIDEzQzIzIDEzIDE5IDIwIDE5IDMwUzIzIDQ3IDMxIDQ3IDQzIDQwIDQzIDMwIDM5IDEzIDMxIDEzWiIvPgogIDxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0yNyA0MmM4LTMgMTMgMSAxNyA2IDQgNSA4IDcgMTMgNC0zIDctMTEgOC0xNyAzLTUtNC03LTktMTMtMTB6Ii8+CiAgPC9nPgo8L3N2Zz4K" alt="" width="32" height="32">Quietly</h1>
+  <button class="link" id="theme">Light / dark</button>
+  <nav id="nav" hidden><button class="link" id="home">Home</button> <button class="link" id="mypage">My profile</button> <span id="who" hidden></span> <button class="link" id="reported" hidden>Show reported</button> <button class="link" id="out">Log out</button></nav>
+</header>
+<main>
+  <div id="msg" role="status"></div>
+
+  <section id="auth" class="stack" hidden>
+    <p>A calm place to write what’s on your mind. Sign up or log in to read and publish.</p>
+    <button class="primary" id="google">Continue with Google</button>
+    <input id="phone" type="tel" autocomplete="tel" placeholder="Phone, e.g. +919876543210" aria-label="Phone number">
+    <button id="send">Text me a code</button>
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" aria-label="Code" hidden>
+    <button id="verify" hidden>Verify code</button>
+    <div id="captcha"></div>
+  </section>
+
+  <section id="setup" class="stack" hidden>
+    <label for="uname">Choose a username (3–20 letters, numbers or _)</label>
+    <input id="uname" maxlength="20" autocomplete="off">
+    <button class="primary" id="save">Save username</button>
+  </section>
+
+  <section id="app" hidden>
+    <div id="profile"></div>
+    <div id="composer">
+    <textarea id="text" maxlength="2000" placeholder="What’s on your mind?" aria-label="Your thought"></textarea>
+    <div class="row">
+      <label><input type="checkbox" id="anon"> Post anonymously</label>
+      <span><small id="count">0 / 2000</small> <button class="primary" id="publish">Publish</button></span>
+    </div>
+    <p><small>Be kind. No harassment, hate, threats or private details about others.</small></p>
+    </div>
+    <div id="feed"></div>
+    <p><button id="more" hidden>Load older thoughts</button></p>
+  </section>
+</main>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+import {getAuth,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,RecaptchaVerifier,signInWithPhoneNumber,signOut} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import {getFirestore,collection,doc,getDoc,onSnapshot,query,where,orderBy,limit,writeBatch,setDoc,getDocs,deleteDoc,getCountFromServer,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+
+// Paste your Firebase web app config here
+const config = {apiKey:'YOUR_API_KEY',authDomain:'YOUR_PROJECT.firebaseapp.com',projectId:'YOUR_PROJECT',appId:'YOUR_APP_ID'};
+
+const app=initializeApp(config), auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const say=t=>$('msg').textContent=t||'';
+const run=(fn,fail)=>async()=>{say();try{await fn()}catch(e){console.error(e);say(fail)}};
+let me, name, admin=false, mine=new Set(), posts=[], reports=[], onlyReported=false, size=30, viewing=null, extras=new Map(), stops=[], stopFeed, captcha, confirmation;
+
+const show=id=>['auth','setup','app'].forEach(s=>$(s).hidden=s!==id);
+
+$('google').onclick=run(()=>signInWithPopup(auth,new GoogleAuthProvider()),'Google sign-in didn’t finish. Try again.');
+$('send').onclick=run(async()=>{
+  captcha ||= new RecaptchaVerifier(auth,'captcha',{size:'invisible'});
+  confirmation=await signInWithPhoneNumber(auth,$('phone').value.replace(/[\s-]/g,''),captcha);
+  $('code').hidden=$('verify').hidden=false;
+},'Couldn’t send the code. Include your country code and try again.');
+$('verify').onclick=run(()=>confirmation.confirm($('code').value.trim()),'That code didn’t work. Check it and try again.');
+$('out').onclick=()=>signOut(auth).then(()=>location.reload());
+
+onAuthStateChanged(auth,async user=>{
+  me=user; $('nav').hidden=!user;
+  if(!user) return show('auth');
+  try{
+    const profile=await getDoc(doc(db,'users',user.uid));
+    if(!profile.exists()) return show('setup');
+    name=profile.data().username; start();
+  }catch(e){say('Couldn’t load your account. Refresh to try again.')}
+});
+
+$('save').onclick=run(async()=>{
+  const u=$('uname').value.trim().toLowerCase();
+  if(!/^[a-z0-9_]{3,20}$/.test(u)||u==='anonymous') return say('Use 3–20 letters, numbers or _.');
+  const b=writeBatch(db);
+  b.set(doc(db,'usernames',u),{uid:me.uid});
+  b.set(doc(db,'users',me.uid),{username:u});
+  await b.commit(); name=u; start();
+},'That username may be taken. Try another.');
+
+async function start(){
+  show('app'); $('who').textContent=name;
+  admin=(await getDoc(doc(db,'admins',me.uid))).exists();
+  stops.push(onSnapshot(query(collection(db,'owners'),where('uid','==',me.uid)),s=>{mine=new Set(s.docs.map(d=>d.id));render()}));
+  if(admin){
+    $('reported').hidden=false;
+    stops.push(onSnapshot(collection(db,'reports'),async s=>{reports=s.docs;render()}));
+  }
+  listen();
+}
+function listen(){
+  stopFeed?.();
+  if(viewing){$('more').hidden=true;posts=[];render();
+    stopFeed=onSnapshot(query(collection(db,'posts'),where('name','==',viewing)),s=>{
+      const at=d=>d.data({serverTimestamps:'estimate'}).createdAt.toMillis();
+      posts=[...s.docs].sort((a,b)=>at(b)-at(a));render()},()=>say('Couldn’t load this profile.'));
+    return}
+  if(onlyReported) return loadReported();
+  stopFeed=onSnapshot(query(collection(db,'posts'),orderBy('createdAt','desc'),limit(size)),
+    s=>{posts=s.docs;$('more').hidden=s.size<size;render()},
+    ()=>say('Couldn’t load thoughts. Your access may be restricted.'));
+}
+async function loadReported(){
+  const ids=[...new Set(reports.map(r=>r.data().postId))];
+  posts=(await Promise.all(ids.map(i=>getDoc(doc(db,'posts',i))))).filter(d=>d.exists());
+  $('more').hidden=true; render();
+}
+$('more').onclick=()=>{size+=30;listen()};
+$('reported').onclick=()=>{viewing=null;$('composer').hidden=false;$('profile').replaceChildren();onlyReported=!onlyReported;$('reported').textContent=onlyReported?'Show all':'Show reported';listen()};
+$('text').oninput=()=>$('count').textContent=$('text').value.length+' / 2000';
+
+$('publish').onclick=run(async()=>{
+  const text=$('text').value.trim();
+  if(!text) return say('Write something first.');
+  const post=doc(collection(db,'posts')), b=writeBatch(db);
+  b.update(doc(db,'users',me.uid),{lastPost:serverTimestamp(),lastPostId:post.id});
+  b.set(doc(db,'owners',post.id),{uid:me.uid});
+  b.set(post,{text,name:$('anon').checked?'Anonymous':name,createdAt:serverTimestamp()});
+  $('publish').disabled=true;
+  try{await b.commit();$('text').value='';$('count').textContent='0 / 2000';say('Published.')}
+  finally{$('publish').disabled=false}
+},'Not published. Wait 30 seconds between posts, then try again.');
+
+function button(label,fn){
+  const b=document.createElement('button');b.className='link';b.textContent=label;
+  b.onclick=run(fn,label+' didn’t work. You may have done it already.');return b;
+}
+async function remove(id){
+  if(!confirm('Delete this thought?'))return;
+  const b=writeBatch(db);b.delete(doc(db,'posts',id));b.delete(doc(db,'owners',id));
+  reports.filter(r=>admin&&r.data().postId===id).forEach(r=>b.delete(r.ref));
+  await b.commit(); if(onlyReported){posts=posts.filter(p=>p.id!==id);render()}
+}
+function render(){
+  $('feed').replaceChildren(...posts.map(d=>{
+    const p=d.data({serverTimestamps:'estimate'}), el=document.createElement('article');
+    const body=document.createElement('p'), row=document.createElement('div'), meta=document.createElement('small');
+    const flags=reports.filter(r=>r.data().postId===d.id);
+    body.textContent=p.text; row.className='row';
+    meta.textContent=`${p.name}, ${p.createdAt.toDate().toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}${flags.length?`, reported ${flags.length} time(s)`:''}`;
+    const actions=document.createElement('span');
+    if(mine.has(d.id)||admin) actions.append(button('Delete',()=>remove(d.id)));
+    if(!mine.has(d.id)) actions.append(button('Report',async()=>{
+      await setDoc(doc(db,'reports',d.id+'_'+me.uid),{postId:d.id,uid:me.uid,createdAt:serverTimestamp()});
+      say('Reported. A moderator will review it.');
+    }));
+    if(admin&&flags.length) actions.append(button('Dismiss reports',async()=>{const b=writeBatch(db);flags.forEach(r=>b.delete(r.ref));await b.commit()}));
+    row.append(meta,actions); el.append(body,row,social(d.id));
+    if(p.name!=='Anonymous') actions.prepend(button('@'+p.name,()=>open_(p.name)));
+    return el;
+  }));
+  if(!posts.length) $('feed').textContent=onlyReported?'No reported thoughts.':viewing?'No public thoughts yet.':'No thoughts yet. Write the first one.';
+}
+$('theme').onclick=()=>{
+  const r=document.documentElement, dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+  r.dataset.theme=dark?'light':'dark';
+  try{localStorage.theme=r.dataset.theme}catch(e){}
+};
+$('home').onclick=()=>open_(null);
+$('mypage').onclick=()=>open_(name);
+function make(tag,text,cls){const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e}
+
+async function open_(u){
+  viewing=u;onlyReported=false;$('reported').textContent='Show reported';
+  $('composer').hidden=!!u;$('profile').replaceChildren();listen();scrollTo(0,0);
+  if(u) await header(u);
+}
+async function header(u){
+  const follows=collection(db,'follows'), ref=doc(db,'follows',name+'~'+u);
+  const [info,followers,following,link]=await Promise.all([
+    getDoc(doc(db,'profiles',u)),
+    getCountFromServer(query(follows,where('to','==',u))),
+    getCountFromServer(query(follows,where('from','==',u))),
+    getDoc(doc(db,'follows',name+'~'+u))]);
+  if(viewing!==u)return;
+  const i=info.data()||{}, box=make('div'), list=make('p');
+  const people=(label,count,match,get)=>button(count+' '+label,async()=>{
+    const s=await getDocs(query(follows,where(match,'==',u)));
+    list.replaceChildren(...s.docs.map(d=>button('@'+d.data()[get],()=>open_(d.data()[get]))));
+    if(s.empty)list.textContent='No one yet.';
+  });
+  box.append(make('h2',i.displayName||u),make('small','@'+u),make('p',i.bio),
+    people('followers',followers.data().count,'to','from'),people('following',following.data().count,'from','to'),list);
+  if(u!==name) box.append(button(link.exists()?'Unfollow':'Follow',async()=>{
+    link.exists()?await deleteDoc(ref):await setDoc(ref,{from:name,to:u});await header(u)}));
+  else{
+    const dn=make('input','','field'), bio=make('input','','field');
+    dn.placeholder='Display name';dn.maxLength=40;dn.value=i.displayName||'';
+    bio.placeholder='Bio';bio.maxLength=160;bio.value=i.bio||'';
+    box.append(dn,bio,button('Save profile',async()=>{
+      await setDoc(doc(db,'profiles',u),{displayName:dn.value.trim(),bio:bio.value.trim()});await header(u)}));
+  }
+  $('profile').replaceChildren(box);
+}
+
+function social(id){
+  if(extras.has(id))return extras.get(id);
+  const box=make('div'), thread=make('div','','comments'), likes=collection(db,'likes'), ref=doc(db,'likes',id+'~'+name);
+  let liked=false, stop;
+  const like=button('Like',async()=>{liked?await deleteDoc(ref):await setDoc(ref,{postId:id});await refresh()});
+  async function refresh(){
+    const [mineDoc,c]=await Promise.all([getDoc(ref),getCountFromServer(query(likes,where('postId','==',id)))]);
+    liked=mineDoc.exists();like.textContent=`${liked?'Liked':'Like'} (${c.data().count})`;
+  }
+  refresh().catch(console.error);
+  const input=make('input','','field'), list=make('div');
+  input.placeholder='Write a comment';input.maxLength=500;thread.hidden=true;
+  thread.append(list,input,button('Post comment',async()=>{
+    const text=input.value.trim();if(!text)return;
+    await setDoc(doc(collection(db,'comments')),{postId:id,name,text,createdAt:serverTimestamp()});input.value='';
+  }));
+  box.append(like,button('Comments',async()=>{
+    thread.hidden=!thread.hidden;
+    stop ||= onSnapshot(query(collection(db,'comments'),where('postId','==',id)),s=>{
+      const at=d=>d.data({serverTimestamps:'estimate'}).createdAt.toMillis();
+      list.replaceChildren(...[...s.docs].sort((a,b)=>at(a)-at(b)).map(d=>{
+        const c=d.data(), line=make('p'); line.textContent=`@${c.name}: ${c.text}`;
+        if(c.name===name||admin) line.append(button('Delete',()=>deleteDoc(d.ref)));
+        return line}));
+    });
+  }),thread);
+  extras.set(id,box);return box;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signed() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function me() { return /databases/$(db)/documents/users/$(uid()); }
+    function admin() { return signed() && exists(/databases/$(db)/documents/admins/$(uid())); }
+    function member() {
+      return signed() && exists(me()) && !exists(/databases/$(db)/documents/banned/$(uid()));
+    }
+
+    match /users/{id} {
+      allow get: if signed() && id == uid();
+      allow create: if signed() && id == uid()
+        && request.resource.data.keys().hasOnly(['username'])
+        && request.resource.data.username.matches('^[a-z0-9_]{3,20}$')
+        && request.resource.data.username != 'anonymous'
+        && getAfter(/databases/$(db)/documents/usernames/$(request.resource.data.username)).data.uid == uid();
+      // One post every 30 seconds
+      allow update: if member() && id == uid()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastPost', 'lastPostId'])
+        && request.resource.data.lastPost == request.time
+        && (!('lastPost' in resource.data) || request.time > resource.data.lastPost + duration.value(30, 's'));
+    }
+
+    match /usernames/{n} {
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == uid()
+        && getAfter(me()).data.username == n;
+    }
+
+    match /posts/{id} {
+      allow read: if member();
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['text', 'name', 'createdAt'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.name in ['Anonymous', get(me()).data.username]
+        && getAfter(me()).data.lastPostId == id
+        && getAfter(me()).data.lastPost == request.time
+        && getAfter(/databases/$(db)/documents/owners/$(id)).data.uid == uid();
+      allow delete: if admin()
+        || (signed() && get(/databases/$(db)/documents/owners/$(id)).data.uid == uid());
+    }
+
+    // Who wrote each post. Kept private so anonymous posts stay anonymous to readers.
+    match /owners/{id} {
+      allow read: if signed() && (resource.data.uid == uid() || admin());
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == uid()
+        && !exists(/databases/$(db)/documents/posts/$(id))
+        && existsAfter(/databases/$(db)/documents/posts/$(id));
+      allow delete: if admin() || (signed() && resource.data.uid == uid());
+    }
+
+    match /reports/{id} {
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['postId', 'uid', 'createdAt'])
+        && request.resource.data.uid == uid()
+        && id == request.resource.data.postId + '_' + uid()
+        && exists(/databases/$(db)/documents/posts/$(request.resource.data.postId))
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if admin();
+    }
+
+    function myName() { return get(me()).data.username; }
+    match /profiles/{n} {
+      allow read: if member();
+      allow create, update: if member() && n == myName()
+        && request.resource.data.keys().hasOnly(['displayName', 'bio'])
+        && request.resource.data.displayName.size() <= 40
+        && request.resource.data.bio.size() <= 160;
+    }
+    match /follows/{id} {
+      allow read: if member();
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['from', 'to'])
+        && request.resource.data.from == myName()
+        && request.resource.data.to != myName()
+        && id == myName() + '~' + request.resource.data.to
+        && exists(/databases/$(db)/documents/usernames/$(request.resource.data.to));
+      allow delete: if member() && resource.data.from == myName();
+    }
+    match /likes/{id} {
+      allow read: if member();
+      allow create: if member() && id == request.resource.data.postId + '~' + myName()
+        && request.resource.data.keys().hasOnly(['postId'])
+        && exists(/databases/$(db)/documents/posts/$(request.resource.data.postId));
+      allow delete: if member() && id == resource.data.postId + '~' + myName();
+    }
+    match /comments/{id} {
+      allow read: if member();
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['postId', 'name', 'text', 'createdAt'])
+        && request.resource.data.name == myName()
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 500
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(db)/documents/posts/$(request.resource.data.postId));
+      allow delete: if admin() || (member() && resource.data.name == myName());
+    }
+
+    match /admins/{id} {
+      allow get: if signed() && id == uid();
+    }
+  }
+}
